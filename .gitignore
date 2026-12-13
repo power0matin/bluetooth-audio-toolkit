@@ -27,3 +27,7 @@ $RECYCLE.BIN/
 
 # Git metadata backups
 *.orig
+# Temporary registry snapshot created by the toolkit
+bt_toolkit_registry_backup.json
+
+bt_toolkit_registry_backup.json.tmp
