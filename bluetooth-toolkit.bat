@@ -124,7 +124,7 @@ goto :eof
 :: ==================================================
 :backup_values
 if exist "%BT_BACKUP_FILE%" goto :eof
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $specs=@(@{Path='SYSTEM\CurrentControlSet\Services\BthHfEnum\Parameters';Name='DisableHfp'},@{Path='SYSTEM\CurrentControlSet\Services\BthA2dp\Parameters';Name='EnableAAC'},@{Path='SYSTEM\CurrentControlSet\Services\BthA2dp\Parameters';Name='MaxSupportedBitpool'},@{Path='SYSTEM\CurrentControlSet\Services\BthA2dp\Parameters';Name='MinSupportedBitpool'}); $rows=foreach($s in $specs){$k=[Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($s.Path,$false); if($null -eq $k){[pscustomobject]@{Path=$s.Path;Name=$s.Name;Exists=$false;Kind='';Value=$null}}else{try{$names=$k.GetValueNames(); if($names -contains $s.Name){[pscustomobject]@{Path=$s.Path;Name=$s.Name;Exists=$true;Kind=$k.GetValueKind($s.Name).ToString();Value=$k.GetValue($s.Name,$null,[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)}}else{[pscustomobject]@{Path=$s.Path;Name=$s.Name;Exists=$false;Kind='';Value=$null}}}finally{$k.Close()}}}; ConvertTo-Json -InputObject @($rows) -Depth 5 | Set-Content -LiteralPath $env:BT_BACKUP_FILE -Encoding UTF8"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $specs=@(@{Path='SYSTEM\CurrentControlSet\Services\BthHfEnum\Parameters';Name='DisableHfp'},@{Path='SYSTEM\CurrentControlSet\Services\BthA2dp\Parameters';Name='EnableAAC'},@{Path='SYSTEM\CurrentControlSet\Services\BthA2dp\Parameters';Name='MaxSupportedBitpool'},@{Path='SYSTEM\CurrentControlSet\Services\BthA2dp\Parameters';Name='MinSupportedBitpool'}); $rows=foreach($s in $specs){$k=[Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($s.Path,$false); if($null -eq $k){[pscustomobject]@{Path=$s.Path;Name=$s.Name;Exists=$false;Kind='';Value=$null}}else{try{$names=$k.GetValueNames(); if($names -contains $s.Name){[pscustomobject]@{Path=$s.Path;Name=$s.Name;Exists=$true;Kind=$k.GetValueKind($s.Name).ToString();Value=$k.GetValue($s.Name,$null,[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)}}else{[pscustomobject]@{Path=$s.Path;Name=$s.Name;Exists=$false;Kind='';Value=$null}}}finally{$k.Close()}}}; $tmp=$env:BT_BACKUP_FILE+'.tmp'; ConvertTo-Json -InputObject @($rows) -Depth 5 | Set-Content -LiteralPath $tmp -Encoding UTF8; Move-Item -LiteralPath $tmp -Destination $env:BT_BACKUP_FILE -Force"
 if errorlevel 1 (
     call :log ERROR REGISTRY_BACKUP
     echo [FAILED] Could not snapshot original registry values. No settings were changed.
@@ -145,7 +145,7 @@ if errorlevel 1 (
     echo [FAILED] Registry restore failed. The backup file was kept for recovery.
     exit /b 1
 )
-del /q "%BT_BACKUP_FILE%" >nul 2>&1
+del /q "%BT_BACKUP_FILE%" "%BT_BACKUP_FILE%.tmp" >nul 2>&1
 call :log SUCCESS REGISTRY_RESTORE
 echo Original managed registry values restored.
 goto :eof
